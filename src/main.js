@@ -15,7 +15,7 @@ document.querySelector('#app').innerHTML = `
       </ul>
     </section>
 
-    <div class="symbol"><span>image / symbol</span></div>
+    <img class="symbol" src="/home-emblem.png?v=3" width="1484" height="1060" alt="" />
 
     <section class="side side--tech">
       <h2>TECH</h2>

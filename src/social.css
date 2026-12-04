@@ -25,28 +25,6 @@
   padding: 48px 6vw 140px;
 }
 
-/* Retour à la homepage : bouton arrondi, comme sur VISUALS et MUSIC */
-.back {
-  display: inline-block;
-  padding: 12px 22px 12px calc(22px + 0.25em);
-  border: 1px solid rgba(95, 87, 78, 0.35);
-  border-radius: 14px;
-  font-family: var(--font-creative);
-  font-weight: var(--font-creative-weight);
-  font-size: 0.8rem;
-  letter-spacing: 0.25em;
-  color: var(--warm-grey);
-  text-decoration: none;
-  transition:
-    background-color 0.3s,
-    color 0.3s;
-}
-
-.back:hover {
-  color: var(--charcoal);
-  background-color: var(--soft);
-}
-
 /* ─── En-tête SOCIAL (identique sur les deux projets) ─── */
 
 .social__header {

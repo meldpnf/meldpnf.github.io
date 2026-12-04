@@ -25,6 +25,48 @@
   background: var(--sand);
 }
 
+/* Retour à l’accueil sur les pages internes */
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 14px;
+  background-color: var(--warm-grey);
+  color: var(--off-white);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-decoration: none;
+}
+
+.back:hover {
+  background-color: var(--charcoal);
+}
+
+:is(.dev, .qa) .back {
+  border-radius: 0;
+  background-color: var(--cool-grey);
+  color: var(--charcoal);
+}
+
+:is(.dev, .qa) .back:hover {
+  background-color: var(--off-white);
+}
+
+.contact .back {
+  border-radius: 14px 0 0 14px;
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--charcoal);
+  outline-offset: 3px;
+}
+
+:is(.dev, .qa) .back:focus-visible {
+  outline-color: var(--off-white);
+}
+
 body {
   margin: 0;
 }
@@ -199,29 +241,15 @@ body {
   background-color: rgba(236, 232, 224, 0.1);
 }
 
-/* Bloc central pour la future image / symbole */
+/* La jonction et la pointe sont sur l’axe central du PNG. */
 .symbol {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 1;
-  width: var(--symbol);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 1px dashed var(--warm-grey);
-  background: linear-gradient(90deg, #e2d8c9 50%, #7a7e84 50%);
-}
-
-.symbol span {
-  padding: 2px 8px;
-  font-size: 0.6rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--off-white);
-  background: var(--slate);
+  width: calc(var(--symbol) * 1.57);
+  height: auto;
 }
 
 /* Lien CONTACT : en bas, centré sur la ligne entre les deux moitiés.
@@ -247,47 +275,62 @@ body {
   background: var(--off-white);
 }
 
-/* Mobile : les deux moitiés s'empilent */
+/* Sur petit écran, le symbole laisse toute la largeur aux deux menus. */
 @media (max-width: 720px) {
   .home {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr 1fr;
+    --symbol: clamp(88px, 22vw, 128px);
+    --home-title-size: clamp(1.65rem, 8vw, 3.25rem);
+    --home-title-top: clamp(24px, 6svh, 48px);
+    --symbol-top: max(clamp(88px, 17svh, 142px), calc(var(--home-title-top) + 1.2 * var(--home-title-size) + 16px));
   }
 
-  .title {
-    top: 40px;
+  .home .title {
+    --title-size: var(--home-title-size);
+
+    top: var(--home-title-top);
   }
 
-  .title__tech {
-    color: var(--charcoal);
+  .home .symbol {
+    top: var(--symbol-top);
+    transform: translateX(-50%);
   }
 
-  .side,
-  .side--creative,
-  .side--tech {
+  .home .side {
+    --h2-size: clamp(1.05rem, 5vw, 2rem);
+
     align-items: center;
-    justify-content: center;
+    gap: clamp(14px, 3vh, 24px);
+    padding: calc(var(--symbol-top) + var(--symbol) + 26px) clamp(10px, 4vw, 28px) 96px;
     text-align: center;
-    padding: 140px 24px 100px;
   }
 
-  .side--tech {
-    padding-top: 100px;
+  .home .side h2 {
+    margin: 0;
+    padding-left: 0.14em;
+    letter-spacing: 0.14em;
   }
 
-  .side--tech h2 {
-    margin-right: 0;
+  .home .side ul {
+    align-items: stretch;
+    width: min(100%, 190px);
+    gap: 10px;
   }
 
-  .side h2 {
-    padding-left: 0.3em;
+  .home .side a {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px;
+    font-size: clamp(0.75rem, 3.6vw, 1rem);
+    letter-spacing: 0.12em;
   }
 
-  .side ul {
-    align-items: center;
-  }
-
-  .symbol {
-    background: linear-gradient(180deg, #e2d8c9 50%, #7a7e84 50%);
+  .home .contact-link {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-height: 44px;
+    bottom: 24px;
   }
 }

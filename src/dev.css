@@ -29,26 +29,6 @@
   font-weight: 300;
 }
 
-/* Retour à la homepage : bouton encadré, comme les boutons Tech de l'accueil */
-.back {
-  display: inline-block;
-  padding: 12px 22px 12px calc(22px + 0.3em);
-  border: 1px solid var(--line);
-  font-size: 0.8rem;
-  font-weight: 400;
-  letter-spacing: 0.3em;
-  color: var(--off-white);
-  text-decoration: none;
-  transition:
-    border-color 0.3s,
-    color 0.3s;
-}
-
-.back:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
 .dev__header {
   margin: 120px 0 180px;
 }

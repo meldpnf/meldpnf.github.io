@@ -29,6 +29,8 @@ const shortestOf = (indexes, heights) =>
 
 // La colonne prévue pour ce post, sauf si elle est déjà trop longue
 const chooseColumn = (post, heights) => {
+  if (heights.length === 2) return shortestOf([0, 1], heights)
+
   const preferred = coverRatio(post) < TALL_RATIO ? LEFT : CENTER_RIGHT
   const planned = shortestOf(preferred, heights)
   const shortest = shortestOf([0, 1, 2], heights)
