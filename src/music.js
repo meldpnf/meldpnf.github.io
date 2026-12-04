@@ -2,7 +2,7 @@ import './style.css'
 import './music.css'
 import { siApplemusic, siDeezer, siSpotify, siYoutubemusic } from 'simple-icons'
 // Discographie générée par `npm run music` (voir scripts/fetch-music.js)
-// Chaque sortie : trackKey, title, type, cover, releaseDate, url, video (id du Short YouTube ou null)
+// Le lien de la piste est fourni pour les singles d’un seul morceau.
 import discography from './data/discography.json'
 
 // Pages artiste générales : à remplir avec les vraies adresses.
@@ -17,7 +17,7 @@ const platforms = [
 ]
 
 
-const tracks = discography
+const escapeHtml = (text) => text.replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char])
 
 // Petit logo dessiné en SVG, dans la couleur officielle de la marque
 const logo = (icon) =>
@@ -32,37 +32,25 @@ const platformLink = (platform) => {
     : `<span class="platform platform--disabled">${content}</span>`
 }
 
-// Zone du clip : miniature du Short (le lecteur s'ouvre en grand au clic),
-// ou mention discrète s'il n'y en a pas
-const videoSlot = (track) =>
-  track.video
-    ? `<button class="track__video" type="button" data-video="${track.video}" aria-label="Play the video of ${track.title}">
+const trackRow = (track) => {
+  const title = escapeHtml(track.title)
+  const singleTrack = track.type === 'single' && track.trackCount === 1 && track.trackUrl
+  const url = singleTrack ? track.trackUrl : track.url
+  const height = singleTrack ? 152 : 352
+
+  return `
+    <li class="track${track.video ? ' track--with-video' : ''}" data-track="${track.trackKey}">
+      <div class="track__audio">
+        ${track.releaseDate ? `<time class="track__date" datetime="${track.releaseDate}">${track.releaseDate}</time>` : ''}
+        ${url ? `<div class="track__embed" data-spotify-url="${escapeHtml(url)}" data-title="${title}" data-height="${height}" style="--embed-height: ${height}px"></div>` : `<p>${title}</p>`}
+      </div>
+      ${track.video ? `<button class="track__video" type="button" data-video="${track.video}" aria-label="Watch the video of ${title}">
         <img src="https://i.ytimg.com/vi/${track.video}/hqdefault.jpg" alt="" loading="lazy" />
-        <span class="track__play" aria-hidden="true">▶</span>
-      </button>`
-    : `<div class="track__no-video">No video</div>`
-
-// Pochette Spotify, ou emplacement vide si elle n'est pas encore connue
-const coverSlot = (track) =>
-  track.cover
-    ? `<img class="track__cover" src="${track.cover}" alt="Cover of ${track.title}" loading="lazy" />`
-    : `<div class="track__cover placeholder"><span>Cover</span></div>`
-
-// Le titre mène vers le morceau sur Spotify quand le lien est connu
-const titleLink = (track) =>
-  track.url ? `<a href="${track.url}" target="_blank" rel="noopener noreferrer">${track.title}</a>` : track.title
-
-// Une musique = une ligne : cover, titre (+ date), clip
-const trackRow = (track) => `
-  <li class="track" data-track="${track.trackKey}">
-    ${coverSlot(track)}
-    <div class="track__info">
-      <h3 class="track__title">${titleLink(track)}</h3>
-      ${track.releaseDate ? `<span class="track__date">${track.releaseDate}</span>` : ''}
-    </div>
-    ${videoSlot(track)}
-  </li>
-`
+        <span class="track__play" aria-hidden="true">▶ Watch</span>
+      </button>` : ''}
+    </li>
+  `
+}
 
 document.querySelector('#app').innerHTML = `
   <main class="music">
@@ -79,7 +67,7 @@ document.querySelector('#app').innerHTML = `
     <section>
       <h2>RELEASES</h2>
       <ul class="tracks">
-        ${tracks.map(trackRow).join('')}
+        ${discography.map(trackRow).join('')}
       </ul>
     </section>
   </main>
@@ -90,12 +78,80 @@ document.querySelector('#app').innerHTML = `
   </dialog>
 `
 
-// Fenêtre de lecture : <dialog> gère déjà la touche Échap et le fond assombri
 const player = document.querySelector('.player')
 const frame = player.querySelector('.player__frame')
+let activeSpotify = null
+
+const pauseSpotify = () => {
+  const previous = activeSpotify
+  activeSpotify = null
+  previous?.pause()
+}
+
+const mountSpotify = (api, panel) => {
+  const url = new URL(panel.dataset.spotifyUrl)
+  url.searchParams.set('theme', '0')
+  const container = document.createElement('div')
+  panel.append(container)
+
+  api.createController(container, { url: url.href, height: Number(panel.dataset.height) }, (controller) => {
+    const iframe = panel.querySelector('iframe')
+    if (iframe) iframe.title = `Spotify player — ${panel.dataset.title}`
+
+    let isPlaying = false
+    const onPlay = () => {
+      isPlaying = true
+      if (player.open) {
+        controller.pause()
+      } else if (activeSpotify !== controller) {
+        pauseSpotify()
+        activeSpotify = controller
+      }
+    }
+
+    controller.addListener('playback_started', onPlay)
+    controller.addListener('playback_update', ({ data }) => {
+      if (data.isPaused) {
+        isPlaying = false
+        if (activeSpotify === controller) activeSpotify = null
+      } else if (!data.isBuffering && !isPlaying) {
+        onPlay()
+      }
+    })
+  })
+}
+
+const embeds = document.querySelectorAll('[data-spotify-url]')
+if (embeds.length) {
+  window.onSpotifyIframeApiReady = (api) => {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (!isIntersecting) return
+        observer.unobserve(target)
+        mountSpotify(api, target)
+      })
+    }, { rootMargin: '240px' })
+
+    embeds.forEach((embed) => observer.observe(embed))
+  }
+
+  const script = document.createElement('script')
+  script.src = 'https://open.spotify.com/embed/iframe-api/v1'
+  script.async = true
+  script.addEventListener('error', () => {
+    embeds.forEach((embed) => {
+      const link = document.createElement('a')
+      link.href = embed.dataset.spotifyUrl
+      link.textContent = `Listen on Spotify — ${embed.dataset.title}`
+      embed.append(link)
+    })
+  })
+  document.head.append(script)
+}
 
 document.querySelectorAll('[data-video]').forEach((button) => {
   button.addEventListener('click', () => {
+    pauseSpotify()
     frame.src = `https://www.youtube-nocookie.com/embed/${button.dataset.video}?autoplay=1`
     player.showModal()
   })
