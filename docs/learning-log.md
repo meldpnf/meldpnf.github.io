@@ -351,3 +351,121 @@ Not applicable (Squash TM project, not a QA-XXX exercise)
 **Related Git commit**
 - b7862cf — Add Instagram gallery images (129 image files)
 - a35e82a — Add Playwright carousel tests and sync Instagram data (new images, updated `instagram.json`, `tests/carousels.spec.ts`, `playwright.config.ts`)
+
+## 2026-12-04 — [TOOLING] — Codex handover and release workflow
+
+**Task**
+Transfer the Meily Lab workflow to Codex and close the development session with Git and deployment checks.
+
+**My role**
+- Defined the handover and learning rules, reviewed the proposed AGENTS.md and added guidance on when to practise and how to work step by step.
+- Approved the site state and asked Codex to record and publish it.
+
+**AI-assisted work**
+- Read the project and QA documentation, drafted AGENTS.md, audited the pending changes and grouped them into commits.
+- Ran the production build and the existing Playwright suite. Checked the intended files against the local credentials and temporary file paths before committing.
+
+**Tools / concepts**
+AGENTS.md, Git, Vite, Playwright, GitHub Actions, GitHub Pages.
+
+**Result**
+Production build passed. All four existing tests passed before publication. The HOME navigation test used the local site and the three carousel categorisation tests used the published site.
+
+**What I learned**
+Not documented.
+
+**Related QA exercise**
+Not applicable.
+
+**Related Git commit**
+See the feature commits below.
+
+## 2026-12-04 — [DEV] — HOME and VISUALS layouts, emblem and carousel navigation
+
+**Task**
+Preserve the two-sided HOME layout on small screens and refine the responsive VISUALS gallery and its carousels.
+
+**My role**
+- Set the visual requirements for HOME and VISUALS, reviewed the results and approved the responsive HOME layout.
+- Supplied the emblem, revised the artwork to bring the junction and tip onto the same axis, and shared a HOME screenshot to show the remaining visual offset.
+- Reported the visible edge of the next slide on Aesthetics and the uneven segment thickness on Crow, Lumen and Ibis.
+- Chose the navigation bar below the image, defined the desktop and mobile styles, and reviewed the iterations.
+
+**AI-assisted work**
+- Implemented the shared back-link styling, split layout on mobile and emblem integration. Checked the layout at the requested widths.
+- Rebalanced the desktop gallery, introduced fixed two-column placements on smaller screens and kept new posts at the top. Implemented the slide alignment fix, navigation segments and one-slide touch gestures.
+- Reproduced the fractional-pixel segment rendering and checked the corrected pixel thickness in Chromium. Verified that changing slides preserves tile geometry.
+
+**Tools / concepts**
+CSS Grid and Flexbox, responsive breakpoints, PNG transparency, scroll snapping, touch gestures, device pixels, Playwright.
+
+**Result**
+HOME keeps the split composition on mobile. VISUALS has separate stable layouts for two and three columns, with under-image navigation. The emblem is included in Git. Its tip aligns with the split, while the illustrated contour departs slightly from that line in places.
+
+**What I learned**
+Not documented. Visual observations and review decisions are recorded under My role.
+
+**Related QA exercise**
+Not applicable.
+
+**Related Git commit**
+- 60eeeaa — Sync Instagram posts and carousel images
+- a611487 — Refine HOME and VISUALS layouts and shared navigation
+
+## 2026-12-04 — [DEV] — Spotify players on MUSIC
+
+**Task**
+Integrate Spotify playback into the discography and keep the associated YouTube clips alongside the releases.
+
+**My role**
+- Approved a pilot using One Thought, then approved the Spotify player layout and asked to remove duplicated metadata.
+- Identified the interface difference between One Thought and the other releases and chose individual players for one-track singles and track lists for multi-track releases.
+- Requested consistent desktop player widths where a clip is missing.
+
+**AI-assisted work**
+- Implemented progressive loading, playback coordination through the Spotify Embed interface and track versus album selection.
+- Updated the Spotify data retrieval and checked the 17 current track links. Tested future release types with simulated data and checked the player layout.
+- Verified the pause logic with simulated player events. The live Chromium session showed previews, so audible transitions between two real players were not confirmed in that session.
+
+**Tools / concepts**
+Spotify Embed and Spotify Web API, track and album links, IntersectionObserver, JavaScript, YouTube Shorts, Playwright.
+
+**Result**
+Each existing single has an individual Spotify player. Future multi-track releases retain the release player with its track list. The registered clips remain associated with their releases.
+
+**What I learned**
+Not documented.
+
+**Related QA exercise**
+Not applicable.
+
+**Related Git commit**
+2adadaf — Integrate Spotify players into the MUSIC discography
+
+## 2026-12-04 — [DEV] — Formspree contact form
+
+**Task**
+Connect CONTACT to Formspree and keep submission on the same page.
+
+**My role**
+- Provided the Formspree endpoint, specified the form behaviour and chose the four subject labels.
+- Approved the site state for publication.
+
+**AI-assisted work**
+- Connected the existing fields, added validation and English submission feedback, disabled repeat submissions while a request was pending and removed the public email link.
+- Checked empty fields, invalid email, success, duplicate submission prevention, server errors and network errors in Chromium with simulated responses.
+
+**Tools / concepts**
+Formspree, HTML form validation, FormData, fetch, Playwright.
+
+**Result**
+CONTACT is configured to submit in place. The browser checks passed with simulated responses. No live message was sent.
+
+**What I learned**
+Not documented.
+
+**Related QA exercise**
+Not applicable.
+
+**Related Git commit**
+b66f836 — Connect the contact form to Formspree
