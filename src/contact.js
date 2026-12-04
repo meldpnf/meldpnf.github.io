@@ -2,7 +2,7 @@ import './style.css'
 import './contact.css'
 
 // Types de demande proposés dans le formulaire
-const enquiries = ['Creative project', 'Music / collaboration', 'Social media / communication', 'Tech / QA', 'Other']
+const enquiries = ['Creative project', 'Communication', 'Tech', 'Other']
 
 document.querySelector('#app').innerHTML = `
   <main class="contact">
@@ -12,7 +12,7 @@ document.querySelector('#app').innerHTML = `
       <span class="contact__creative" aria-hidden="true">CONT</span><span aria-hidden="true">ACT</span>
     </h1>
 
-    <form class="form">
+    <form class="form" action="https://formspree.io/f/mbgyrqbr" method="post">
       <div class="field">
         <label for="name">Name</label>
         <input id="name" name="name" type="text" autocomplete="name" required />
@@ -47,14 +47,61 @@ document.querySelector('#app').innerHTML = `
       <p class="form__status" role="status"></p>
     </form>
 
-    <p class="direct"><a href="mailto:melkhes@gmail.com">melkhes@gmail.com</a></p>
   </main>
 `
 
-// Le navigateur vérifie d'abord les champs (remplis, email valide).
-// Aucun service d'envoi n'est encore branché : on bloque l'envoi et on le dit clairement.
 const form = document.querySelector('.form')
-form.addEventListener('submit', (event) => {
+const status = form.querySelector('.form__status')
+const send = form.querySelector('.form__send')
+const fields = [...form.querySelectorAll('input, textarea')]
+
+const requiredMessages = {
+  name: 'Please enter your name.',
+  email: 'Please enter your email address.',
+  subject: 'Please select a subject.',
+  message: 'Please enter a message.',
+}
+
+// Utilise la validation HTML avec des messages en anglais, quelle que soit la langue du navigateur.
+form.noValidate = true
+form.addEventListener('submit', async (event) => {
   event.preventDefault()
-  form.querySelector('.form__status').textContent = 'Sending is not connected yet.'
+  if (send.disabled) return
+
+  const invalid = fields.find((field) => !field.validity.valid ||
+    (field.required && field.type !== 'radio' && !field.value.trim()))
+  if (invalid) {
+    status.textContent = invalid.validity.typeMismatch
+      ? 'Please enter a valid email address.'
+      : requiredMessages[invalid.name]
+    invalid.focus()
+    return
+  }
+
+  const data = new FormData(form)
+  send.disabled = true
+  fields.forEach((field) => { field.disabled = true })
+  status.textContent = 'Sending your message…'
+
+  try {
+    const response = await fetch(form.action, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: data,
+    })
+
+    if (response.ok) {
+      form.reset()
+      status.textContent = 'Thank you! Your message has been sent.'
+    } else {
+      status.textContent = response.status === 429
+        ? 'Too many messages were sent. Please wait a moment and try again.'
+        : 'Your message could not be sent. Please try again later.'
+    }
+  } catch {
+    status.textContent = 'Could not reach the form service. Please check your connection and try again.'
+  } finally {
+    fields.forEach((field) => { field.disabled = false })
+    send.disabled = false
+  }
 })

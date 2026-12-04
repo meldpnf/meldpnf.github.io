@@ -15,23 +15,6 @@
   font-weight: 300;
 }
 
-/* Retour à la homepage : même bouton que sur les autres pages */
-.back {
-  display: inline-block;
-  padding: 12px 22px 12px calc(22px + 0.25em);
-  border: 1px solid var(--line);
-  border-radius: 14px 0 0 14px; /* coins arrondis à gauche (Creative), droits à droite (Tech) */
-  font-size: 0.8rem;
-  letter-spacing: 0.25em;
-  color: var(--warm-grey);
-  text-decoration: none;
-  transition: background-color 0.3s;
-}
-
-.back:hover {
-  background-color: rgba(236, 232, 224, 0.5);
-}
-
 /* Titre : « CONT » dans la police Creative, « ACT » dans la police Tech, comme MÉL / INA */
 .contact__title {
   margin: 120px 0 72px;
