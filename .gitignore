@@ -26,3 +26,8 @@ test-results/
 
 # Identifiants (Spotify, etc.) : ne jamais les envoyer sur Git
 .env
+
+database/*.db*
+
+# Fichiers temporaires Python
+__pycache__/

@@ -469,3 +469,100 @@ Not applicable.
 
 **Related Git commit**
 b66f836 — Connect the contact form to Formspree
+
+## 2026-12-17 — [DEV] — MUSIC questionnaire in Python (terminal version)
+
+**Task**
+Complete the MUSIC questionnaire in `scripts/python/brief_projet.py` according to the functional specification `docs/specifications/music-questionnaire.md` (rules MUS-01 to MUS-34).
+
+**My role**
+- Drafted and validated the functional specification (questions, paths, conditional rules, data consistency criteria). Level of AI assistance during drafting: Not documented.
+- Arbitrated the open business decisions before implementation: budget scope and first delivery date for recurring deliveries, new value when switching back to overall volume, required fields, EUR as default currency, no arbitrary maximum for quantities, durations over 59 minutes allowed.
+- Decided to keep the SQL data model and the unittest automation for my own practice.
+- Author of the initial version of the script: Not documented.
+
+**AI-assisted work**
+- Claude wrote the complete Python implementation: reusable input functions with validation, the five steps, activity management, volume rules, removal of answers that no longer apply after an edit, summary with step editing, interruption handling.
+- Claude drafted the English texts of "Learn more about music licensing" (to be reviewed before publication).
+- Claude ran its own technical checks outside the project (46 automated checks with simulated inputs, plus one real terminal run): all paths, invalid inputs, edits and dependent answers. No unittest file was created in the project.
+
+**Tools / concepts**
+Python standard library: functions, nested dictionaries and lists, loops, `try` / `except`, `datetime`, `Decimal`, `copy.deepcopy`, `if __name__ == "__main__"`. Requirement traceability with MUS references.
+
+**Result**
+The terminal questionnaire covers the specified paths and passed Claude's technical checks. Not yet reviewed or tested by Mélina. Nothing is sent or saved.
+
+**What I learned**
+Not documented.
+
+**Related QA exercise**
+Not applicable.
+
+**Related Git commit**
+Not committed yet.
+
+## 2026-12-28 — [DEV] — SQL: general database structure
+
+**Task**
+Start the SQLite database that will store service requests: shared tables for clients and requests, common to the five categories (MUSIC, VISUALS, SOCIAL, DEV, QA).
+
+**My role**
+- Chose SQLite instead of SQL Server (studied in my ENI training), installed it and used it from the terminal.
+- Created the `database/` folder, `schema.sql` and the local database `meily-lab.db`.
+- Designed and wrote the `clients` and `requests` tables, with ChatGPT's guidance (hints and progressive corrections).
+- Thought about data normalisation and the relation between clients and requests.
+- Defined the processing statuses (New request, Under review, In discussion, Quote sent, Accepted, Declined) and the read state, independent from the status.
+- Ran the SQL file and checked that the tables were created.
+
+**AI-assisted work**
+- ChatGPT guided the design and the syntax, step by step, and corrected my proposals.
+
+**Tools / concepts**
+SQLite (terminal), `CREATE TABLE IF NOT EXISTS`, `INTEGER` / `TEXT`, primary and foreign keys, `NOT NULL`, `CHECK`, `DEFAULT`, `CURRENT_TIMESTAMP`, `IN` operator, booleans stored as 0 / 1, normalisation, differences between SQL Server and SQLite.
+
+**Result**
+`clients` and `requests` tables created in the local database. No data inserted or tested yet.
+
+**What I learned**
+- Practised primary and foreign keys and the `NOT NULL`, `CHECK`, `DEFAULT` constraints with the `IN` operator.
+- The processing status and the read state are two separate pieces of information.
+- Some differences between SQL Server and SQLite.
+
+**Related QA exercise**
+Not applicable.
+
+**Related Git commit**
+Not committed yet.
+
+## 2026-12-29 — [DEV] — SQL: data model of the MUSIC questionnaire
+
+**Task**
+Model the answers of the MUSIC questionnaire in four specific tables, linked to the shared `requests` table.
+
+**My role**
+- Designed the `music_requests`, `music_activities`, `music_usages` and `music_usage_channels` tables, with ChatGPT's guidance.
+- Thought about how to store durations (in seconds, converted by the program), budgets and conditional answers.
+- Changed a business rule: the delivery deadline becomes optional free text (precise or approximate, e.g. "Around March"), stored in `delivery_deadline` (TEXT).
+- Wrote several SQL instructions myself. For syntax I had already practised, I used blocks provided by ChatGPT to avoid repetition.
+- Ran the SQL file successfully and checked the six tables with `.tables`.
+
+**AI-assisted work**
+- ChatGPT guided the modelling, gave hints and corrections, and provided some SQL blocks to copy-paste.
+- Claude Code (2026-12-29) updated the MUSIC specification to match the schema and listed the inconsistencies between Python, the specification and SQL, without fixing them.
+
+**Tools / concepts**
+SQLite, 1-to-1 and 1-to-N relations, composite `UNIQUE` constraint, composite primary key, `REAL` type, `BETWEEN` operator, NULL in SQL vs None in Python, storage format vs display format.
+
+**Result**
+Six tables created without error. Not yet tested: inserts, detailed constraint checks, connection between Python and SQLite.
+
+**What I learned**
+- How to represent 1-to-1 and 1-to-N relations with keys.
+- Composite unique constraints and composite primary keys prevent duplicates across several columns.
+- Data can be stored in one format (seconds) and shown in another (minutes and seconds).
+
+**Related QA exercise**
+Not applicable.
+
+**Related Git commit**
+Not committed yet.

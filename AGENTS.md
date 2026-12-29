@@ -16,6 +16,13 @@ Meily Lab est le portfolio de Mélina et son terrain d’expérimentation en dé
 - Lors d’un accompagnement pédagogique, avancer étape par étape. Laisser Mélina réfléchir, formuler une hypothèse et expérimenter. Ne pas anticiper les réponses, les cas limites, les anomalies ou les solutions qu’elle doit découvrir elle-même. Donner des indices progressifs si elle bloque. Corriger ses propositions lorsqu’elle sollicite une relecture.
 - De temps en temps, après une tâche terminée, poser une seule question courte sur un élément utilisé récemment. Corriger simplement une réponse incomplète ou incorrecte. Garder ces questions facultatives et les proposer à un moment où elles ne bloquent pas le projet.
 
+## Projet Python — Questionnaires de prestations
+
+- Commencer par MUSIC avec un programme local en Python natif, indépendant du site. Le questionnaire recueille les informations utiles à un récapitulatif interne pour préparer un devis personnalisé. La communication du tarif définitif reste manuelle. Reporter l’intégration web à une étape ultérieure.
+- Mélina écrit elle-même le code par blocs de 1 à 4 lignes à l’aide de ses fiches de révision. Elle reformule chaque instruction, identifie les éléments de syntaxe et explique leur rôle, puis exécute et teste régulièrement son programme.
+- Codex accompagne la préparation de l’environnement, l’organisation des fichiers et la réflexion étape par étape. Il relit ou vérifie le code uniquement à la demande de Mélina. Il lui laisse écrire chaque bloc, repérer et comprendre ses erreurs, puis essayer ses propres corrections. En cas de blocage, donner un indice à la fois.
+- Dans le journal d’apprentissage, distinguer le code écrit par Mélina, les concepts qu’elle a expliqués et expérimentés, les erreurs rencontrées et leurs corrections, l’aide apportée par l’IA et les résultats effectivement testés. Consigner un acquis seulement quand ses explications ou ses essais le montrent.
+
 ## Exercices QA
 
 - Proposer des exercices lorsque le projet est stable. Vérifier qu’il existe un commit stable (une version enregistrée dans Git) et annoncer explicitement le début de l’exercice.
