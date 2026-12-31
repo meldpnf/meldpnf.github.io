@@ -680,4 +680,37 @@ Not documented.
 Not a QA exercise. Test campaign: [MUSIC database](qa/music-database-test-campaign.md)
 
 **Related Git commit**
+3767c9f — Connect MUSIC questionnaire to SQLite and add automated tests
+
+## 2026-12-31 — [DEV] — MUSIC questionnaire on the local website
+
+**Task**
+Add the MUSIC questionnaire to the website, on localhost only, and save confirmed requests in a development database.
+
+**My role**
+- Defined the entry points (MUSIC and CONTACT), the expected interface, the technical limits and the confidentiality rules.
+- Delegated the code to Claude Code.
+- Did a first run of the questionnaire on localhost, approved the design and requested ergonomic changes: navigation buttons, project reminder, position of the volume questions, example for the activity field.
+- After a second review, asked to merge the two volume questions into one.
+- Reviewed the final version on localhost and approved it.
+
+**AI-assisted work**
+- Claude Code chose the architecture (Vite page and small Python server without extra dependency) and wrote the page, the server, the server-side validation and 14 automated tests.
+- Claude Code found that the Vite development server allowed the SQLite files to be downloaded, and blocked it.
+- Claude Code implemented the requested ergonomic changes.
+- Claude Code ran a complete scenario in a browser on a temporary database, on desktop and at 320 px.
+
+**Tools / concepts**
+Vite, JavaScript, Python `http.server`, API, proxy, server-side validation, SQLite, Playwright (technical check).
+
+**Result**
+Questionnaire working on localhost. 43 Python tests passed. Nothing deployed.
+
+**What I learned**
+Not documented.
+
+**Related QA exercise**
+Not applicable.
+
+**Related Git commit**
 Not committed yet.

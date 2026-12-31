@@ -378,7 +378,8 @@ def ask_activity(number, previous=None):
     """MUS-09 : une activité avec ses propres réponses musicales."""
     previous = previous or {}
     print(f"\nActivity {number}")
-    activity = {"name": ask_text("Activity or context",
+    activity = {"name": ask_text("Activity or context (e.g. relaxation, restaurant "
+                                 "ambience, boxing classes, TikTok videos)",
                                  default=previous.get("name"))}
     activity.update(ask_music_details(previous))
     if "volume" in previous:
@@ -444,7 +445,7 @@ def ask_multiple_tracks(previous, first_activity_defaults):
         scope = "Overall volume"  # MUS-10
         print("\nVolume: Overall volume (one activity).")
     else:
-        scope = ask_choice("How would you like to specify the volume?",
+        scope = ask_choice("How would you like to define the amount of music needed?",
                            VOLUME_SCOPES, previous_scope)  # MUS-11
     music["volume_scope"] = scope
 
@@ -776,8 +777,8 @@ def music_lines(project_type, music):
     return lines
 
 
-def build_summary(request):
-    """Construit le texte du récapitulatif, organisé par étape."""
+def summary_sections(request):
+    """Récapitulatif : une liste (titre de l'étape, lignes) par étape."""
     delivery = request["delivery"]
     sections = [
         section_lines(request["project"], PROJECT_LABELS),
@@ -787,8 +788,13 @@ def build_summary(request):
         + [line("Budget", format_budget(delivery["budget"]))],
         section_lines(request["contact"], CONTACT_LABELS),
     ]
+    return list(zip(STEP_TITLES, sections))
+
+
+def build_summary(request):
+    """Construit le texte du récapitulatif, organisé par étape."""
     text = ["\n=== Project summary ==="]
-    for number, (title, lines) in enumerate(zip(STEP_TITLES, sections), start=1):
+    for number, (title, lines) in enumerate(summary_sections(request), start=1):
         text.append(f"\n{number}. {title}")
         text.extend(lines)
     return "\n".join(text)

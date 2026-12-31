@@ -1,0 +1,320 @@
+/* Questionnaire de projet : univers de la page MUSIC + champs de la page CONTACT */
+
+.project {
+  max-width: 760px;
+  font-weight: 300;
+}
+
+.project [hidden] {
+  display: none !important;
+}
+
+.project__title {
+  margin: 64px 0 48px;
+  font-family: var(--font-creative);
+  font-weight: var(--font-creative-weight);
+  font-size: clamp(1.7rem, 6vw, 3.2rem);
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+}
+
+.project h2 {
+  margin-bottom: 32px;
+  letter-spacing: 0.08em;
+}
+
+.project h2:focus {
+  outline: none;
+}
+
+.project a:not(.back, .secondary) {
+  color: inherit;
+}
+
+/* ─── Progression ─── */
+
+.progress {
+  margin-bottom: 40px;
+}
+
+.progress p {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  color: var(--warm-grey);
+}
+
+.progress__bar {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+}
+
+.progress__bar span {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.progress__bar .done {
+  background: var(--charcoal);
+}
+
+/* ─── Questions ─── */
+
+.project .form,
+.project .when,
+.project .group {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.project .field {
+  min-width: 0;
+}
+
+/* Questions longues : texte normal plutôt que les petites majuscules de CONTACT */
+.project .field > label,
+.project .field legend {
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--charcoal);
+}
+
+.project small {
+  font-size: 0.8rem;
+  font-weight: 300;
+  color: var(--warm-grey);
+}
+
+.field__hint,
+.field__error {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--warm-grey);
+}
+
+fieldset .field__hint {
+  margin: -8px 0 6px;
+}
+
+.field__error {
+  font-weight: 500;
+  color: #8a2c1d;
+}
+
+.project [aria-invalid='true']:not([type='radio'], [type='checkbox']) {
+  border-bottom-color: #8a2c1d;
+}
+
+.project .field :is(input, textarea):focus-visible {
+  box-shadow: 0 1px 0 var(--charcoal);
+}
+
+.project .choice span {
+  padding: 10px 18px;
+  color: var(--charcoal);
+}
+
+.project .choice input:checked + span {
+  color: var(--off-white);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.group {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(236, 232, 224, 0.35);
+}
+
+.group h3,
+.summary h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* Rappel du projet : discret, en lecture seule */
+.reminder {
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+  font-size: 0.9rem;
+  color: var(--warm-grey);
+}
+
+.reminder h3 {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.reminder p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.notice {
+  margin: 0 0 32px;
+  padding: 14px 18px;
+  border-left: 3px solid var(--charcoal);
+  background: rgba(236, 232, 224, 0.6);
+}
+
+/* ─── Boutons ─── */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+/* Navigation : Back à gauche, Next à droite */
+.actions--split {
+  justify-content: space-between;
+}
+
+.primary,
+.secondary {
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 12px 28px;
+  border: 1px solid var(--charcoal);
+  border-radius: 14px;
+  background: transparent;
+  font: inherit;
+  font-weight: 400;
+  color: var(--charcoal);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--charcoal);
+  color: var(--off-white);
+}
+
+.primary:hover {
+  background: var(--warm-grey);
+}
+
+.secondary {
+  align-self: flex-start;
+}
+
+.secondary:hover {
+  background: rgba(236, 232, 224, 0.6);
+}
+
+.actions button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.text-button {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--charcoal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.project :is(.primary, .secondary, .text-button, summary):focus-visible {
+  outline: 2px solid var(--charcoal);
+  outline-offset: 3px;
+}
+
+.project .form__status {
+  margin: 0;
+  color: #8a2c1d;
+}
+
+.project .form__status:empty {
+  display: none;
+}
+
+/* ─── Introduction : rubriques dépliables ─── */
+
+.licensing {
+  margin: 28px 0;
+}
+
+.licensing summary {
+  padding: 10px 0;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.licensing details {
+  margin-left: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.licensing p {
+  margin: 4px 0 16px;
+}
+
+/* ─── Récapitulatif ─── */
+
+.summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+
+.summary ul {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary li {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.summary li span {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--warm-grey);
+}
+
+.summary .nested {
+  margin-left: 20px;
+}
+
+@media (max-width: 700px) {
+  .project {
+    padding-inline: 20px;
+  }
+
+  .project__title {
+    margin: 40px 0 32px;
+  }
+
+  .group {
+    padding: 20px 16px;
+  }
+}

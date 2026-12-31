@@ -14,7 +14,7 @@ Permettre à une personne de décrire un projet musical en quelques minutes, mê
 | --- | --- |
 | Version Python (terminal) | Réalisée le 17 décembre 2026 dans `scripts/python/brief_projet.py`. Connectée à la base SQLite le 31 décembre 2026 (`scripts/python/music_storage.py`). |
 | Étape SQL | Schéma conçu les 28 et 29 décembre 2026 : `database/schema.sql`, base locale `database/meily-lab.db` (voir section 8 bis). Campagne manuelle initiale terminée et automatisée le 31 décembre 2026 (voir `docs/qa/music-database-test-campaign.md`). Gestion des devis à étudier ensuite. |
-| Future interface web | Intégrer le formulaire au site, adapter le design et prévoir une transmission réelle des demandes. Le site public et le formulaire de contact actuel restent inchangés pendant la phase Python. |
+| Interface web | Version locale réalisée le 31 décembre 2026 : page `/project/music/`, accessible depuis MUSIC et CONTACT (voir section 8 ter). Pas encore en ligne. |
 
 Les identifiants MUS permettent de retrouver une règle dans le code ou de la relier plus tard à un cas de test. Les questions ouvertes de la section 9 restent à arbitrer.
 
@@ -68,14 +68,14 @@ Ces textes restent informatifs. Vérifier les conditions applicables avant comme
 
 - **MUS-07 — Single track.** Fixer le nombre de morceaux à 1. Demander *Do you have a duration in mind?* avec Specific duration / No preference / Not sure yet. Seul Specific duration ouvre Minutes et Seconds. Poser ensuite les questions MUS-06.
 - **MUS-08 — Not sure yet.** Poser uniquement MUS-06. Passer à l’étape 3 sans demander de durée, de quantité ni d’activité supplémentaire.
-- **MUS-09 — Multiple tracks.** Commencer par une activité. Demander *Activity or context*, puis MUS-06. Permettre d’ajouter autant d’activités que nécessaire avec *Add another activity* ou d’en retirer avec *Remove activity*, en conservant au moins une activité. Chaque activité garde ses propres réponses.
+- **MUS-09 — Multiple tracks.** Commencer par une activité. Demander *Activity or context (e.g. relaxation, restaurant ambience, boxing classes, TikTok videos)*, puis MUS-06. Permettre d’ajouter autant d’activités que nécessaire avec *Add another activity* ou d’en retirer avec *Remove activity*, en conservant au moins une activité. Chaque activité garde ses propres réponses.
 
 ### Volume des projets Multiple tracks
 
 | Réf. | Situation | Comportement |
 | --- | --- | --- |
 | MUS-10 | Une seule activité | Appliquer Overall volume automatiquement. |
-| MUS-11 | Au moins deux activités | Demander *How would you like to specify the volume?* Proposer Overall volume / Volume per activity. |
+| MUS-11 | Au moins deux activités | Demander *How would you like to define the amount of music needed?* Proposer Overall volume / Volume per activity. Sur le Web, cette question est fusionnée avec MUS-14 (voir section 8 ter). |
 | MUS-12 | Overall volume | Poser la question de volume une seule fois pour le projet. |
 | MUS-13 | Volume per activity | Afficher le nom de chaque activité et poser la question pour chacune. Les unités peuvent différer d’une activité à l’autre. |
 
@@ -158,6 +158,24 @@ Règles de stockage validées :
 - **Oui / Non** (`is_monetised`) : stocké 1 / 0.
 - **Réponse facultative non donnée ou question inapplicable** : NULL en SQL (None en Python).
 - **Échéance** (`delivery_deadline`) : texte libre facultatif (voir MUS-26).
+
+## 8 ter. Interface web locale
+
+| Élément | Rôle |
+| --- | --- |
+| `project/music/index.html`, `src/project-music.js`, `src/project.css` | Affichage, questions conditionnelles, navigation entre les étapes. |
+| `scripts/python/web_server.py` | Serveur local : options et textes, vérification, enregistrement. Bibliothèque standard de Python uniquement. |
+| `scripts/python/music_validation.py` | Validation côté serveur, avec les options et règles de `brief_projet.py`. |
+| `scripts/python/music_storage.py` | Enregistrement SQLite, partagé avec la version terminal. |
+| `src/project-access.js` | Active les accès au questionnaire en local seulement. |
+
+- **Lancement :** `npm run api` dans un terminal, `npm run dev` dans un autre. Vite transmet les adresses `/api` au serveur Python.
+- **Base de développement :** `database/meily-lab-dev.db`, créée automatiquement et ignorée par Git. La base principale n’est pas utilisée.
+- **Confidentialité :** aucune adresse ne permet de lire les demandes ou les clients. Vite refuse de servir les dossiers `database` et `scripts`.
+- **En ligne :** GitHub Pages ne peut pas exécuter Python ni SQLite. Les accès et la page sont donc absents du site construit. Avant la mise en ligne, il faudra choisir un hébergement pour le serveur et prévoir une protection contre les envois abusifs.
+- **Étape Music requirements :** la description saisie à l’étape Project est rappelée en lecture seule sous *Your project*. Pour Multiple tracks, l’encadré Volume précède les activités. Une seule question, *How much music do you need?*, propose Total number of tracks / Total duration / Different amounts per activity / Not sure yet. Les trois réponses globales sont enregistrées comme Overall volume avec leur type, et Different amounts per activity comme Volume per activity. Ce dernier choix ajoute une deuxième activité si nécessaire, retirée si elle est encore vide lors du retour à un volume global. Le volume par activité se remplit alors dans chaque encadré Activity, après les questions MUS-06. Passer du volume global au volume par activité, ou l’inverse, efface l’ancien volume, qui est redemandé.
+- **Navigation :** Back à gauche, Next à droite. Pendant une modification depuis le récapitulatif : Cancel à gauche, Save changes à droite.
+- **Choix d’interface :** pour une durée, une case laissée vide vaut 0. Le total doit rester supérieur à 0.
 
 ## 9. Décisions restant à prendre
 

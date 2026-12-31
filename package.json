@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "api": "python3 scripts/python/web_server.py",
     "build": "vite build",
     "preview": "vite preview",
     "music": "node scripts/fetch-music.js",

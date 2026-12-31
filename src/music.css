@@ -87,6 +87,32 @@ a.platform:hover {
   cursor: default;
 }
 
+/* Accès au questionnaire de projet */
+.music__project {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  box-sizing: border-box;
+  margin-top: 36px;
+  padding: 12px 28px;
+  border-radius: 14px;
+  background-color: var(--charcoal);
+  color: var(--off-white);
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  transition: background-color 0.3s;
+}
+
+.music__project:hover {
+  background-color: var(--warm-grey);
+}
+
+.music__project:focus-visible {
+  outline: 2px solid var(--charcoal);
+  outline-offset: 3px;
+}
+
 .music h2 {
   margin: 0 0 20px;
   font-family: var(--font-creative);

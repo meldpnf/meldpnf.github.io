@@ -1,8 +1,34 @@
 import './style.css'
 import './contact.css'
+import { projectFormEnabled } from './project-access.js'
 
 // Types de demande proposés dans le formulaire
 const enquiries = ['Creative project', 'Communication', 'Tech', 'Other']
+
+// Questionnaires de projet : sans adresse, la catégorie est affichée « Coming soon »
+const projectForms = [
+  { name: 'Music', url: '/project/music/?from=contact' },
+  { name: 'Visuals' },
+  { name: 'Social' },
+  { name: 'Dev' },
+  { name: 'QA' },
+]
+
+const projectAccess = !projectFormEnabled ? '' : `
+    <section class="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title">Start a project request</h2>
+      <p>Answer a few questions to receive a personalised quote.</p>
+      <ul>
+        ${projectForms
+          .map(({ name, url }) => url
+            ? `<li><a href="${url}">${name}</a></li>`
+            : `<li><span>${name} <small>Coming soon</small></span></li>`)
+          .join('')}
+      </ul>
+    </section>
+
+    <h2 class="contact__or">Or send a message</h2>
+`
 
 document.querySelector('#app').innerHTML = `
   <main class="contact">
@@ -11,6 +37,8 @@ document.querySelector('#app').innerHTML = `
     <h1 class="contact__title" aria-label="CONTACT">
       <span class="contact__creative" aria-hidden="true">CONT</span><span aria-hidden="true">ACT</span>
     </h1>
+
+    ${projectAccess}
 
     <form class="form" action="https://formspree.io/f/mbgyrqbr" method="post">
       <div class="field">

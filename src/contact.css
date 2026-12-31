@@ -31,6 +31,77 @@
   letter-spacing: 0.24em;
 }
 
+/* ─── Accès aux questionnaires de projet ─── */
+
+.projects {
+  margin-bottom: 72px;
+}
+
+.projects h2,
+.contact__or {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+
+.contact__or {
+  margin-bottom: 32px;
+}
+
+.projects p {
+  margin: 0 0 20px;
+  color: var(--warm-grey);
+}
+
+.projects ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.projects :is(a, span) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 8px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px 0 0 14px;
+  color: var(--warm-grey);
+}
+
+.projects a {
+  border-color: var(--charcoal);
+  color: var(--charcoal);
+  text-decoration: none;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+
+.projects a:hover {
+  color: var(--off-white);
+  background-color: var(--charcoal);
+}
+
+.projects a:focus-visible {
+  outline: 2px solid var(--charcoal);
+  outline-offset: 3px;
+}
+
+.projects span {
+  border-style: dashed;
+}
+
+.projects small {
+  font-size: 0.7rem;
+}
+
 /* ─── Formulaire ─── */
 
 .form {

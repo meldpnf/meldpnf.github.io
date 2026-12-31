@@ -6,7 +6,16 @@ export default defineConfig({
   // Écoute sur toutes les adresses : localhost seul ne répondait pas sur cette machine
   server: {
     host: true,
+    // Questionnaire : Vite transmet /api au serveur Python local (npm run api)
+    proxy: {
+      '/api': 'http://127.0.0.1:8000',
+    },
+    // Fichiers que Vite ne doit jamais servir : ses valeurs par défaut + les bases SQLite et le code Python
+    fs: {
+      deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/database/**', '**/*.db*', '**/scripts/**'],
+    },
   },
+  // /project/music/ est volontairement absente : le site en ligne n'a pas encore de serveur pour l'enregistrer
   build: {
     rollupOptions: {
       input: {

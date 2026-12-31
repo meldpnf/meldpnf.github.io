@@ -1,5 +1,6 @@
 import './style.css'
 import './music.css'
+import { projectFormEnabled } from './project-access.js'
 import { siApplemusic, siDeezer, siSpotify, siYoutubemusic } from 'simple-icons'
 // Discographie générée par `npm run music` (voir scripts/fetch-music.js)
 // Le lien de la piste est fourni pour les singles d’un seul morceau.
@@ -62,6 +63,7 @@ document.querySelector('#app').innerHTML = `
       <nav class="platforms" aria-label="Artist pages">
         ${platforms.map(platformLink).join('')}
       </nav>
+      ${projectFormEnabled ? '<a class="music__project" href="/project/music/">Discuss your music project</a>' : ''}
     </header>
 
     <section>
