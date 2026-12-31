@@ -499,7 +499,7 @@ Not documented.
 Not applicable.
 
 **Related Git commit**
-Not committed yet.
+e26e394 — Add SQLite database schema and document SQL learning
 
 ## 2026-12-28 — [DEV] — SQL: general database structure
 
@@ -532,7 +532,7 @@ SQLite (terminal), `CREATE TABLE IF NOT EXISTS`, `INTEGER` / `TEXT`, primary and
 Not applicable.
 
 **Related Git commit**
-Not committed yet.
+e26e394 — Add SQLite database schema and document SQL learning
 
 ## 2026-12-29 — [DEV] — SQL: data model of the MUSIC questionnaire
 
@@ -563,6 +563,88 @@ Six tables created without error. Not yet tested: inserts, detailed constraint c
 
 **Related QA exercise**
 Not applicable.
+
+**Related Git commit**
+e26e394 — Add SQLite database schema and document SQL learning
+
+
+## 2026-12-30 — [QA] — SQL practice and first tests of the MUSIC database
+
+**Task**
+Practise SQL queries and start testing the SQLite database of the MUSIC questionnaire with two scenarios: Alice Martin (Multiple tracks) and Paul Dupont (Single track).
+
+**My role**
+- Practised `INSERT INTO`, `SELECT`, `WHERE`, `UPDATE` and `DELETE`.
+- Installed the SQLite extension in VS Code and used it to run queries and read the results.
+- Used a test database separate from the main one.
+- Checked Alice's data manually in the different tables: consistent with the expected results.
+- Noticed that Paul's data was missing although no explicit error was displayed.
+- Reported that only the `PRAGMA` line was displayed, which led to the real cause.
+- Ran the corrected scenario and confirmed that Paul was recorded. The full check of his data is still to be done.
+
+**AI-assisted work**
+- Claude Code investigated the incident. Its first hypothesis (incomplete selection) was wrong. After my observation, it found the cause in the extension's code.
+- Claude Code split the scenarios into two files, replaced `BEGIN;` with `BEGIN TRANSACTION;`, added the control queries and tested them on copies.
+- Claude Code drafted the test campaign document from my instructions.
+- ChatGPT proposed the initial SQL of both scenarios. I integrated the instructions, ran the scenarios and checked the results.
+
+**Tools / concepts**
+SQLite, SQLite extension for VS Code, `INSERT INTO`, `SELECT`, `WHERE`, `UPDATE`, `DELETE`, `JOIN`, transactions, `PRAGMA foreign_keys = ON`, test database, test scenarios.
+
+**Result**
+Alice scenario: passed. Paul scenario: recorded, full check pending. The incident came from the extension, not from the database. The campaign is still in progress; constraints and the Python / SQLite connection are not tested yet.
+
+**What I learned**
+- Practised the main commands to add, read, update and delete data.
+- Discovered `JOIN`: I understand its purpose, but still need to assimilate the syntax.
+- Discovered transactions and `PRAGMA foreign_keys = ON`.
+
+**Related QA exercise**
+Not a QA exercise. Test campaign: [MUSIC database](qa/music-database-test-campaign.md)
+
+**Related Git commit**
+Not committed yet.
+
+## 2026-12-31 — [QA] — First manual test campaign of the MUSIC database
+
+**Task**
+Complete the initial manual test campaign of the MUSIC database: 4 positive scenarios and 11 constraint tests.
+
+**My role**
+- Integrated, ran and checked the SQL instructions in VS Code. Reported the 15 test cases as expected.
+- Adapted the queries of the constraint tests.
+- Corrected the filters of my check queries.
+- Identified the six relevant boundary values of `track_count` on my own: 0, 1, 2, 998, 999 and 1000.
+- Grouped the positive scenarios in one file and separated structure, scenarios, constraint tests and check queries.
+- Restored Alice's test value after the boundary value tests.
+- Defined the content and the limits of the documentation.
+- Set a new learning goal: be more autonomous in test design, rather than in writing the syntax.
+
+**AI-assisted work**
+- ChatGPT proposed Clara's and David's scenarios and the SQL queries.
+- Claude Code commented out the old write statements in `test_queries.sql`, at my request.
+- ChatGPT supported the design of the constraint test cases.
+- Claude Code updated the campaign document and compared the stored data with the scenarios, in read-only mode.
+- Claude Code reworked the constraint file after my manual run, to make the six boundary values replayable.
+- Claude Code noticed that Alice's test value had not been restored (999 instead of 10) and provided the query to correct it.
+
+**Tools / concepts**
+SQLite, SQLite extension for VS Code, positive and negative tests, equivalence partitioning, three-value boundary value analysis, `NOT NULL`, `CHECK`, `UNIQUE`, `PRIMARY KEY`, `FOREIGN KEY`.
+
+**Result**
+15 test cases reported as passed. Exact error messages were not kept. Alice's test data was restored and checked. This is neither an exhaustive validation of the business rules nor a Python / SQLite integration test.
+
+**What I learned**
+- Run SQL queries and check their result.
+- One-to-many relations: one request can have several activities or usages.
+- Tell an application defect from an error in a test query.
+- `request_id` identifies a request, `usage_id` identifies one usage of that request: a check query must filter on the right one.
+- Use positive tests (valid data accepted) and negative tests (invalid data rejected).
+- Group values into equivalence classes, then test the limits with three values.
+- Check that integrity constraints block invalid data.
+
+**Related QA exercise**
+Not a QA exercise. Test campaign: [MUSIC database](qa/music-database-test-campaign.md)
 
 **Related Git commit**
 Not committed yet.

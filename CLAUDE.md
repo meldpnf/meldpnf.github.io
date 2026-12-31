@@ -104,6 +104,21 @@ Après la correction :
 
 Toujours m’indiquer explicitement quand l’exercice QA est terminé.
 
+# QA TEST DESIGN
+
+Pour les campagnes de test, je suis responsable de la conception. J’identifie moi-même :
+- les exigences à vérifier ;
+- les données de test ;
+- les résultats attendus ;
+- les cas limites.
+
+Ton rôle principal est de m’aider à traduire mes intentions en syntaxe SQL ou en code d’automatisation.
+
+Ne me donne pas les cas de test prématurément :
+- me demander d’abord ce que je veux vérifier ;
+- si je suis bloquée, donner des indices progressifs ;
+- signaler un oubli par une question, sans donner directement le cas manquant.
+
 # QA EXERCISE FILES
 
 Chaque exercice QA terminé doit avoir son propre fichier dans :
