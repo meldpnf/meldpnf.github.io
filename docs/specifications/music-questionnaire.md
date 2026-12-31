@@ -1,6 +1,7 @@
 # Meily Lab — Cahier des charges fonctionnel du questionnaire MUSIC
 
-**Version 0.2 · 29 décembre 2026 · Mise à jour après la conception du schéma SQLite**  
+**Version 0.3 · 31 décembre 2026 · Connexion Python / SQLite et décisions associées**  
+Version 0.2 · 29 décembre 2026 · Mise à jour après la conception du schéma SQLite  
 Version 0.1 · 17 décembre 2026 · Pour relecture avant développement  
 Document en français · Interface en anglais · Maquette de référence : `Meily-Music.html`  
 Emplacement prévu : `docs/specifications/music-questionnaire.md`
@@ -11,8 +12,8 @@ Permettre à une personne de décrire un projet musical en quelques minutes, mê
 
 | Livraison | Fonctionnement attendu |
 | --- | --- |
-| Version Python (terminal) | Réalisée le 17 décembre 2026 dans `scripts/python/brief_projet.py`. Pas encore connectée à la base. N’intègre pas encore l’évolution MUS-26 décidée le 28-29 décembre. |
-| Étape SQL | Schéma conçu les 28 et 29 décembre 2026 : `database/schema.sql`, base locale `database/meily-lab.db` (voir section 8 bis). Aucun test d’insertion ni de contrainte réalisé à ce jour. Gestion des devis à étudier ensuite. |
+| Version Python (terminal) | Réalisée le 17 décembre 2026 dans `scripts/python/brief_projet.py`. Connectée à la base SQLite le 31 décembre 2026 (`scripts/python/music_storage.py`). |
+| Étape SQL | Schéma conçu les 28 et 29 décembre 2026 : `database/schema.sql`, base locale `database/meily-lab.db` (voir section 8 bis). Campagne manuelle initiale terminée et automatisée le 31 décembre 2026 (voir `docs/qa/music-database-test-campaign.md`). Gestion des devis à étudier ensuite. |
 | Future interface web | Intégrer le formulaire au site, adapter le design et prévoir une transmission réelle des demandes. Le site public et le formulaire de contact actuel restent inchangés pendant la phase Python. |
 
 Les identifiants MUS permettent de retrouver une règle dans le code ou de la relier plus tard à un cas de test. Les questions ouvertes de la section 9 restent à arbitrer.
@@ -80,7 +81,7 @@ Ces textes restent informatifs. Vérifier les conditions applicables avant comme
 
 **MUS-14 — How much music do you need?**
 
-- **Number of tracks** → Approximate number of tracks.
+- **Number of tracks** → Approximate number of tracks, de 1 à 999 (décision du 31 décembre).
 - **Total duration** → Hours et Minutes.
 - **Not sure yet** → aucune quantité à saisir. Conserver cette réponse sans la convertir en zéro.
 
@@ -112,14 +113,14 @@ Texte d’aide de MUS-22 : *If we agree on exclusivity, I won’t offer or licen
 
 ## 6. Étape 4 — Delivery & budget
 
-- **MUS-26 — Delivery deadline (optional).** *Modifié le 28-29 décembre 2026.* La personne peut indiquer une échéance précise ou approximative en texte libre, par exemple « 15 March 2027 », « Around March » ou « Within 3 months ». Aucune date exacte n’est imposée. L’absence de réponse est acceptée et signifie qu’aucune échéance n’est indiquée. Pour des livraisons récurrentes, l’échéance concerne la première livraison (décision du 17 décembre). Stockage : colonne `delivery_deadline` (TEXT, facultative). Le programme Python n’est pas encore mis à jour : il demande toujours Yes / No, puis une date exacte future.
-- **MUS-27 — Do you have a budget in mind? (optional)** Montant numérique libre accompagné de sa devise (EUR par défaut, USD, GBP ou Other). Aucune fourchette imposée. L’absence de budget est acceptée. Pour des livraisons récurrentes, demander si le budget s’applique à chaque livraison (Per delivery) ou à toute la prestation (Whole project) (décision du 17 décembre).
+- **MUS-26 — Delivery deadline (optional).** *Modifié le 28-29 décembre 2026.* La personne peut indiquer une échéance précise ou approximative en texte libre, par exemple « 15 March 2027 », « Around March » ou « Within 3 months ». Aucune date exacte n’est imposée. L’absence de réponse est acceptée et signifie qu’aucune échéance n’est indiquée. Pour des livraisons récurrentes, l’échéance concerne la première livraison (décision du 17 décembre). Stockage : colonne `delivery_deadline` (TEXT, facultative). Le programme demande d’abord *Do you have a delivery deadline?* (Yes / No, I'm flexible), puis le texte libre uniquement après Yes. *No, I'm flexible* est enregistré comme NULL (décision du 31 décembre).
+- **MUS-27 — Do you have a budget in mind? (optional)** Montant numérique libre accompagné de sa devise (EUR par défaut, USD, GBP ou Other). Aucune fourchette imposée. L’absence de budget est acceptée. Si Other, préciser la devise, stockée dans `budget_currency_details` (décision du 31 décembre). Pour des livraisons récurrentes, demander si le budget s’applique à chaque livraison (Per delivery) ou à toute la prestation (Whole project) (décision du 17 décembre).
 
 ## 7. Étape 5 — Contact & review
 
-- **MUS-28 — Coordonnées.** Full name, Email address, Company / Organisation (optional), Additional information (optional). Aucun téléphone ni adresse postale.
+- **MUS-28 — Coordonnées.** Full name, Email address, Company / Organisation (optional), Additional information (optional). Aucun téléphone ni adresse postale. **Reconnaissance du client (décision du 31 décembre) :** rechercher l’adresse e-mail normalisée (sans espaces superflus ni distinction de majuscules). Si elle existe, rattacher la demande à ce client, sans modifier sa fiche. Sinon, créer une nouvelle fiche. L’index unique `clients_email_unique` empêche les doublons dans SQLite. Cette reconnaissance sert uniquement au classement interne : elle n’authentifie pas la personne et ne donne jamais accès à ses anciennes demandes.
 - **MUS-29 — Récapitulatif.** Afficher *Project summary* organisé par étape, avec chaque activité, ses propres réponses et le volume applicable. Permettre de modifier chaque étape avec *Edit*, puis de revoir la demande actualisée.
-- **MUS-30 — Confirmation.** Texte prévu : *Submitting this request does not commit you to any purchase.* Le futur bouton web *Submit my request* ne doit annoncer un envoi réussi qu’après transmission réelle. Dans la version Python locale, terminer sur une relecture confirmée et indiquer clairement que rien n’a été envoyé ni enregistré durablement.
+- **MUS-30 — Confirmation.** Texte prévu : *Submitting this request does not commit you to any purchase.* Le futur bouton web *Submit my request* ne doit annoncer un envoi réussi qu’après transmission réelle. Dans la version Python locale, la demande est enregistrée après la confirmation, en une seule transaction : tout est enregistré, ou rien. Indiquer clairement que rien n’a été envoyé en ligne. En cas d’échec, conserver les réponses et permettre de réessayer.
 
 ## 8. Cohérence des données et préparation de la QA
 
@@ -136,7 +137,7 @@ Pour assurer la traçabilité, les futurs cas de test pourront citer les référ
 
 ## 8 bis. Stockage SQLite
 
-Schéma de référence : `database/schema.sql`. Six tables. Ce schéma a été exécuté sans erreur et `.tables` confirme les six tables. Aucune donnée n’a encore été insérée ni testée.
+Schéma de référence : `database/schema.sql`. Six tables. Colonne `budget_currency_details` ajoutée à `music_requests` le 31 décembre 2026.
 
 | Table | Contenu | Relation |
 | --- | --- | --- |
@@ -162,10 +163,10 @@ Règles de stockage validées :
 
 | Sujet | Question à trancher avant de fixer la règle |
 | --- | --- |
-| Limites des quantités | Le 17 décembre, aucune limite maximale n’avait été retenue. Le schéma SQL limite `track_count` à 999. Quelle règle garder ? |
-| Question d’échéance (MUS-26) | Garder une question Yes / No avant le champ texte, ou proposer directement un champ texte facultatif ? |
 | Exclusivité pour un usage unique | Comment délimiter l’engagement si aucune période n’est encore fixée ? À préciser au devis. |
 
 Décisions du 17 décembre déjà appliquées dans le programme Python : portée du budget pour les livraisons récurrentes (MUS-27), échéance = première livraison (MUS-26), nouvelle saisie du volume au retour au volume global, durées de plus de 59 minutes acceptées, EUR comme devise par défaut.
 
-Le design final, l’envoi en ligne, la tarification automatique et la rédaction du contrat restent hors périmètre. La connexion entre Python et SQLite est la prochaine étape technique.
+Décisions du 31 décembre 2026, prises par Mélina et appliquées : 999 morceaux au maximum (MUS-14), échéance Yes / No puis texte libre (MUS-26), colonne pour la devise Other (MUS-27), un seul client par adresse e-mail, réutilisé sans modification (MUS-28). Cette dernière règle remplace le choix initial, qui autorisait plusieurs clients avec la même adresse.
+
+Le design final, l’envoi en ligne, la tarification automatique et la rédaction du contrat restent hors périmètre.

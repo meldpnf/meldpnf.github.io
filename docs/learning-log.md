@@ -603,7 +603,7 @@ Alice scenario: passed. Paul scenario: recorded, full check pending. The inciden
 Not a QA exercise. Test campaign: [MUSIC database](qa/music-database-test-campaign.md)
 
 **Related Git commit**
-Not committed yet.
+2cd6007 — Document MUSIC database test campaign and add SQL test files
 
 ## 2026-12-31 — [QA] — First manual test campaign of the MUSIC database
 
@@ -642,6 +642,39 @@ SQLite, SQLite extension for VS Code, positive and negative tests, equivalence p
 - Use positive tests (valid data accepted) and negative tests (invalid data rejected).
 - Group values into equivalence classes, then test the limits with three values.
 - Check that integrity constraints block invalid data.
+
+**Related QA exercise**
+Not a QA exercise. Test campaign: [MUSIC database](qa/music-database-test-campaign.md)
+
+**Related Git commit**
+2cd6007 — Document MUSIC database test campaign and add SQL test files
+
+## 2026-12-31 — [DEV] — MUSIC questionnaire connected to SQLite, with automated tests
+
+**Task**
+Automate the 15 test cases of the MUSIC database campaign, then save confirmed requests from the Python questionnaire in SQLite.
+
+**My role**
+- Defined the scope, the order of the work and the limits (no fictional data in the main database, no push).
+- Started `tests/test_music_database.py` (imports).
+- Delegated the code to Claude Code to move faster.
+- Made four business decisions: maximum of 999 tracks, deadline as Yes / No then free text, new column for the "Other" currency, one client per email address.
+- Defined the email rule in detail: normalised search, reuse without overwriting, unique constraint, automated test, internal sorting only (no authentication).
+- Manual test of the new version: not done yet.
+
+**AI-assisted work**
+- Claude Code compared the questionnaire, the schema and the specification, and listed the decisions needed.
+- Claude Code wrote the 15 automated tests, `music_storage.py`, the changes in `brief_projet.py`, the new column, the unique email index and its test, and the 13 integration tests, including the choice of these test cases.
+- Claude Code ran the tests and updated the documentation.
+
+**Tools / concepts**
+Python, `unittest`, `sqlite3`, in-memory database, transaction, integration test.
+
+**Result**
+29 automated tests passed. A confirmed request is saved completely or not at all. The main database contains no data.
+
+**What I learned**
+Not documented.
 
 **Related QA exercise**
 Not a QA exercise. Test campaign: [MUSIC database](qa/music-database-test-campaign.md)

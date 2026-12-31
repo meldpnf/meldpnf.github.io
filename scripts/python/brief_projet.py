@@ -2,12 +2,16 @@
 
 Spécification : docs/specifications/music-questionnaire.md
 Les références MUS-xx renvoient aux règles de ce document.
-Version locale : aucune demande n'est envoyée ni enregistrée.
+Version locale : après confirmation, la demande est enregistrée dans la base
+SQLite (voir music_storage.py). Rien n'est envoyé en ligne.
 """
 
 import copy
-from datetime import date, datetime
+import sqlite3
+from contextlib import closing
 from decimal import Decimal, InvalidOperation
+
+from music_storage import DEFAULT_DATABASE, open_database, save_music_request
 
 # ---------------------------------------------------------------------------
 # Options proposées (interface en anglais)
@@ -46,8 +50,7 @@ STEP_TITLES = ["Project", "Music requirements", "Usage & licensing",
                "Delivery & budget", "Contact"]
 
 RECURRING = "Recurring deliveries"
-DATE_FORMAT = "%d/%m/%Y"
-DATE_HINT = "DD/MM/YYYY, e.g. 31/01/2027"
+MAX_TRACK_COUNT = 999  # Même limite que dans schema.sql.
 CLEAR = "-"  # Tapé lors d'une modification : vide un champ facultatif.
 
 # ---------------------------------------------------------------------------
@@ -247,26 +250,6 @@ def ask_duration(big_unit, small_unit, default=None):
             return {big_key: big, small_key: small}
 
 
-def ask_future_date(question, default=None):
-    """Date au format JJ/MM/AAAA, postérieure à aujourd'hui."""
-    shown_default = default.strftime(DATE_FORMAT) if default else None
-    while True:
-        answer = input(f"{question} ({DATE_HINT}){keep_hint(shown_default)}: ")
-        answer = answer.strip()
-        if answer == "" and default is not None:
-            chosen = default
-        else:
-            try:
-                chosen = datetime.strptime(answer, DATE_FORMAT).date()
-            except ValueError:
-                show_error(f"Invalid date. Please use the format {DATE_HINT}.")
-                continue
-        if chosen <= date.today():
-            show_error("The date must be after today.")
-        else:
-            return chosen
-
-
 def email_error(email):
     """Renvoie le problème trouvé dans l'adresse, ou None si elle est valide."""
     if " " in email:
@@ -440,6 +423,7 @@ def ask_volume(previous=None):
                                  previous.get("type"))}
     if volume["type"] == "Number of tracks":
         volume["track_count"] = ask_integer("Approximate number of tracks", 1,
+                                            MAX_TRACK_COUNT,
                                             default=previous.get("track_count"))
     elif volume["type"] == "Total duration":
         volume["duration"] = ask_duration("Hours", "Minutes",
@@ -602,9 +586,10 @@ def ask_delivery(service_type, previous=None):
                                            previous.get("has_deadline"))}
     if delivery["has_deadline"] == "Yes":
         if service_type == RECURRING:
-            print("For recurring deliveries, this is the date of the first delivery.")
-        delivery["delivery_date"] = ask_future_date(
-            "Delivery date", previous.get("delivery_date"))
+            print("For recurring deliveries, this is the deadline of the first delivery.")
+        delivery["deadline"] = ask_text(
+            "Exact or approximate deadline (e.g. 15 March 2027, Around March)",
+            default=previous.get("deadline"))
     delivery["budget"] = ask_budget(service_type, previous.get("budget"))
     return delivery
 
@@ -721,7 +706,7 @@ USAGE_LABELS = [("uses", "Uses"),
                 ("frequency_details", "Frequency details"),
                 ("library_evolution", "Library evolution")]
 DELIVERY_LABELS = [("has_deadline", "Delivery deadline"),
-                   ("delivery_date", "Delivery date")]
+                   ("deadline", "Deadline details")]
 CONTACT_LABELS = [("full_name", "Full name"),
                   ("email", "Email address"),
                   ("company", "Company / Organisation"),
@@ -733,8 +718,6 @@ def display_value(value):
         return "Not provided"
     if isinstance(value, list):
         return ", ".join(value)
-    if isinstance(value, date):
-        return value.strftime(DATE_FORMAT)
     return str(value)
 
 
@@ -855,20 +838,36 @@ def show_introduction():
         show_licensing_info()
 
 
-def main():
+def save_request(request, database_path):
+    """Renvoie l'identifiant de la demande, ou None si rien n'est enregistré."""
+    try:
+        with closing(open_database(database_path)) as connection:
+            return save_music_request(connection, request)
+    except (sqlite3.Error, OSError, OverflowError) as error:
+        show_error(f"Your request could not be saved ({error}).")
+        print("Nothing has been saved, but your answers are still here. Edit a step "
+              "or confirm\nagain to retry, or press Ctrl+C to quit.")
+        return None
+
+
+def main(database_path=DEFAULT_DATABASE):
     print("Meily Lab — Project request (press Ctrl+C at any time to quit)\n")
     try:
         choose_category()
         show_introduction()
         request = run_questionnaire()
-        review_request(request)
+        request_id = None
+        while request_id is None:
+            review_request(request)
+            request_id = save_request(request, database_path)
     except (KeyboardInterrupt, EOFError):
         print("\n\nQuestionnaire interrupted. Nothing has been sent or saved.")
         return
     # MUS-30
     print("\nThank you! Your request has been reviewed and confirmed.")
     print("Submitting this request does not commit you to any purchase.")
-    print("Note: this local version has not sent or saved your request.")
+    print(f"Note: request no. {request_id} is saved in the local database. "
+          "Nothing has been sent online.")
 
 
 # Lance le questionnaire seulement si le fichier est exécuté directement

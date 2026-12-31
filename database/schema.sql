@@ -7,6 +7,11 @@ CREATE TABLE IF NOT EXISTS clients (
     organization TEXT
 );
 
+-- Une adresse e-mail = un seul client, sans tenir compte des majuscules
+-- ni des espaces au debut et a la fin.
+CREATE UNIQUE INDEX IF NOT EXISTS clients_email_unique
+    ON clients (lower(trim(email)));
+
 CREATE TABLE IF NOT EXISTS requests (
     request_id INTEGER PRIMARY KEY,
     client_id INTEGER NOT NULL REFERENCES clients(client_id),
@@ -54,7 +59,8 @@ CREATE TABLE IF NOT EXISTS music_requests (
     budget_scope TEXT
         CHECK (budget_scope IN ('Per delivery', 'Whole project')),
     additional_usage_information TEXT,
-    additional_information TEXT
+    additional_information TEXT,
+    budget_currency_details TEXT
 );
 
 CREATE TABLE IF NOT EXISTS music_activities (

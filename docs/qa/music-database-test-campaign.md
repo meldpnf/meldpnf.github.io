@@ -30,7 +30,7 @@
 
 ## 1. Context
 
-The MUSIC questionnaire collects the information needed to prepare a quote for a music project. Its answers will be stored in a SQLite database of six tables. The Python questionnaire is not connected to this database yet, so the answers are inserted with SQL scripts.
+The MUSIC questionnaire collects the information needed to prepare a quote for a music project. Its answers will be stored in a SQLite database of six tables. During the manual campaign, the Python questionnaire was not connected to this database, so the answers were inserted with SQL scripts.
 
 ## 2. Objectives
 
@@ -44,7 +44,7 @@ The MUSIC questionnaire collects the information needed to prepare a quote for a
 | Level | What is checked | Status |
 | --- | --- | --- |
 | **Database checks (this campaign)** | Data inserted directly in SQL, then read back with `SELECT` queries | Initial campaign completed |
-| **Python / SQLite integration tests (future)** | Answers entered in the Python questionnaire, converted and saved by the program, then checked in the database | Not started: the connection does not exist yet |
+| **Python / SQLite integration tests** | Answers entered in the Python questionnaire, converted and saved by the program, then checked in the database | Outside this campaign. Started after it: see [section 11](#11-automation-and-integration) |
 
 A passed test here shows that the database can store the data. It does not show that the Python program saves it correctly.
 
@@ -319,10 +319,10 @@ This initial campaign is **not** an exhaustive validation of the business rules,
 
 **Points to watch**
 - SQLite only checks foreign keys if `PRAGMA foreign_keys = ON;` is active for the current connection.
-- The maximum of 999 tracks is still an open question in the specification (section 9). The boundary tests check the current schema, not a confirmed business rule.
+- The maximum of 999 tracks was an open question during the manual campaign. Mélina confirmed it as a business rule later on 2026-12-31.
 - For the next campaign, keep the exact output of each test as evidence.
 
-**Next step:** to be defined by Mélina. The Python / SQLite integration is not started.
+**Next step:** see [Automation and integration](#11-automation-and-integration).
 
 ## 10. Contributions
 
@@ -353,3 +353,25 @@ This initial campaign is **not** an exhaustive validation of the business rules,
 - On 2026-12-31: commented out the old write statements in `test_queries.sql`.
 
 **Related Git commit:** not committed yet.
+
+## 11. Automation and integration
+
+Added on 2026-12-31, after the manual campaign. Code and test design by Claude Code, delegated by Mélina.
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+| File | Content | Result |
+| --- | --- | --- |
+| [`test_music_database.py`](../../tests/test_music_database.py) | The 15 test cases of this campaign, one test each, plus one automated-only test: unique client email | 16 passed |
+| [`test_music_storage.py`](../../tests/test_music_storage.py) | Python / SQLite integration: conversion, transaction, client reuse, complete simulated runs | 13 passed |
+
+- Each test creates its own database, in memory or in a temporary folder. No project database is opened.
+- For rejected data, the tests check the type of constraint that caused the error.
+- Claude Code weakened the schema in memory, one rule at a time (10 variants): each change made at least one of the 15 tests fail.
+- Claude Code also ran the real program with prepared answers on a copy of the main database. The request was recorded as expected.
+
+**Limits:** the automated tests do not replace a manual run of the questionnaire. Mélina has not tested the integration yet.
+
+**Schema changes:** the `budget_currency_details` column and the unique index `clients_email_unique` were added to `schema.sql` and to the empty main database, with Mélina's agreement. The index replaces the initial choice, which allowed several clients with the same email. The manual test database `meily-lab-test.db` was not changed.
