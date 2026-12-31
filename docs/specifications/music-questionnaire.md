@@ -164,15 +164,17 @@ Règles de stockage validées :
 | Élément | Rôle |
 | --- | --- |
 | `project/music/index.html`, `src/project-music.js`, `src/project.css` | Affichage, questions conditionnelles, navigation entre les étapes. |
-| `scripts/python/web_server.py` | Serveur local : options et textes, vérification, enregistrement. Bibliothèque standard de Python uniquement. |
+| `scripts/python/web_server.py` | Serveur local : options et textes, vérification, enregistrement. Flask depuis la préparation de Render. |
 | `scripts/python/music_validation.py` | Validation côté serveur, avec les options et règles de `brief_projet.py`. |
 | `scripts/python/music_storage.py` | Enregistrement SQLite, partagé avec la version terminal. |
-| `src/project-access.js` | Active les accès au questionnaire en local seulement. |
+| `src/project-access.js` | Active les accès au questionnaire en local et sur Render. |
+| `scripts/python/notification.py` | En ligne : alerte e-mail sans donnée personnelle après l’enregistrement. |
+| `scripts/python/download_requests.py`, `database/read_requests.sql` | Copie privée de la base de production et lecture de toutes les réponses. |
 
 - **Lancement :** `npm run api` dans un terminal, `npm run dev` dans un autre. Vite transmet les adresses `/api` au serveur Python.
 - **Base de développement :** `database/meily-lab-dev.db`, créée automatiquement et ignorée par Git. La base principale n’est pas utilisée.
 - **Confidentialité :** aucune adresse ne permet de lire les demandes ou les clients. Vite refuse de servir les dossiers `database` et `scripts`.
-- **En ligne :** GitHub Pages ne peut pas exécuter Python ni SQLite. Les accès et la page sont donc absents du site construit. Avant la mise en ligne, il faudra choisir un hébergement pour le serveur et prévoir une protection contre les envois abusifs.
+- **En ligne :** GitHub Pages ne peut pas exécuter Python ni SQLite : les accès et la page y restent absents. La configuration pour Render est préparée mais pas encore déployée (voir [docs/deployment-render.md](../deployment-render.md)). Elle active le questionnaire avec `VITE_PROJECT_FORM=on` et limite le nombre d’envois. Les règles métier et la base sont inchangées.
 - **Étape Music requirements :** la description saisie à l’étape Project est rappelée en lecture seule sous *Your project*. Pour Multiple tracks, l’encadré Volume précède les activités. Une seule question, *How much music do you need?*, propose Total number of tracks / Total duration / Different amounts per activity / Not sure yet. Les trois réponses globales sont enregistrées comme Overall volume avec leur type, et Different amounts per activity comme Volume per activity. Ce dernier choix ajoute une deuxième activité si nécessaire, retirée si elle est encore vide lors du retour à un volume global. Le volume par activité se remplit alors dans chaque encadré Activity, après les questions MUS-06. Passer du volume global au volume par activité, ou l’inverse, efface l’ancien volume, qui est redemandé.
 - **Navigation :** Back à gauche, Next à droite. Pendant une modification depuis le récapitulatif : Cancel à gauche, Save changes à droite.
 - **Choix d’interface :** pour une durée, une case laissée vide vaut 0. Le total doit rester supérieur à 0.

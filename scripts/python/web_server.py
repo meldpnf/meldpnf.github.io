@@ -1,28 +1,55 @@
-"""Meily Lab — petit serveur local du questionnaire MUSIC.
+"""Meily Lab — serveur du questionnaire MUSIC (Flask).
 
-Lancer depuis la racine du projet : npm run api
-Vite (npm run dev) lui transmet les adresses qui commencent par /api.
+En local, depuis la racine du projet : npm run api
+Vite (npm run dev) lui transmet les adresses qui commencent par /api. Il n'est
+accessible que depuis cet ordinateur (127.0.0.1) et utilise par défaut une base
+de développement, jamais la base principale.
 
-Le serveur sait donner les options, vérifier des réponses et enregistrer une
-demande. Aucune adresse ne permet de lire les clients ou les demandes.
-Il n'est accessible que depuis cet ordinateur (127.0.0.1) et utilise par
-défaut une base de développement, jamais la base principale.
+En ligne (Render), Gunicorn lance create_online_app() : le même serveur donne
+aussi les pages du site construites par Vite (dossier dist).
+Voir docs/deployment-render.md.
+
+Aucune adresse ne permet de lire les clients ou les demandes.
 """
 
 import argparse
 import json
-import sys
-import traceback
+import os
+import threading
+import time
 from contextlib import closing
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+from flask import Flask, current_app, jsonify, redirect, request, send_from_directory
+from werkzeug.exceptions import HTTPException
+from werkzeug.security import safe_join
+from werkzeug.serving import make_server
 
 import brief_projet as brief
 import music_storage as storage
 import music_validation as validation
+import notification
 
 DEVELOPMENT_DATABASE = storage.DATABASE_FOLDER / "meily-lab-dev.db"
+SITE_FOLDER = Path(__file__).resolve().parents[2] / "dist"
 MAX_BODY_BYTES = 100_000
+
+# Limites contre les envois abusifs, en ligne seulement : (nombre, secondes).
+CHECKS_PER_VISITOR = (120, 60)
+SAVES_PER_VISITOR = (10, 3600)
+# Toutes personnes confondues : tient même si quelqu'un falsifie son adresse IP.
+SAVES_IN_TOTAL = (60, 3600)
+
+ERROR_MESSAGES = {404: "Not found.", 405: "Method not allowed.",
+                  413: "Your answers are too long."}
+
+SECURITY_HEADERS = {
+    # Le navigateur respecte le type annoncé pour chaque fichier.
+    "X-Content-Type-Options": "nosniff",
+    # Aucun autre site ne peut afficher Meily Lab dans un cadre (clickjacking).
+    "Content-Security-Policy":
+        "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+}
 
 
 def form_content():
@@ -64,85 +91,181 @@ class RequestError(Exception):
         self.status = status
 
 
-class Handler(BaseHTTPRequestHandler):
-    timeout = 10
+class RateLimit:
+    """Compte les envois par visiteur, puis repart de zéro à chaque période.
 
-    def do_GET(self):
-        if self.path == "/api/music/form":
-            self.reply(200, form_content())
-        else:
-            self.reply(404, {"message": "Not found."})
+    Les compteurs sont en mémoire : Gunicorn doit garder un seul processus.
+    """
+    MAX_VISITORS = 10_000  # Empêche de remplir la mémoire avec de fausses adresses.
 
-    def do_POST(self):
-        routes = {"/api/music/check": self.check, "/api/music/requests": self.save}
-        action = routes.get(self.path)
-        if action is None:
-            self.reply(404, {"message": "Not found."})
-            return
-        try:
-            status, content = action(self.read_json())
-        except RequestError as error:
-            status, content = error.status, {"message": str(error)}
-        except Exception:  # Détail dans le terminal seulement, jamais au navigateur.
-            traceback.print_exc(file=sys.stderr)
-            status, content = 500, {"message": "Something went wrong."}
-        self.reply(status, content)
+    def __init__(self, limit):
+        self.maximum, self.period = limit
+        self.counts = {}
+        self.period_end = 0
+        self.lock = threading.Lock()
 
-    def check(self, body):
+    def hit(self, visitor):
+        with self.lock:
+            now = time.monotonic()
+            if now >= self.period_end:
+                self.counts.clear()
+                self.period_end = now + self.period
+            count = self.counts.get(visitor, 0)
+            full = count == 0 and len(self.counts) >= self.MAX_VISITORS
+            if full or count >= self.maximum:
+                raise RequestError(429, "Too many requests. Please try again later.")
+            self.counts[visitor] = count + 1
+
+
+def visitor_address():
+    """Adresse du visiteur, transmise par Render dans X-Forwarded-For.
+
+    Elle peut être falsifiée : elle sert seulement à limiter les envois.
+    """
+    forwarded = request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+    return (forwarded or request.remote_addr or "")[:64]
+
+
+def create_app(database_path, site_folder=None, online=False, notify=None):
+    """Prépare le serveur. Sans site_folder, seules les adresses /api existent.
+
+    notify : fonction appelée après chaque demande enregistrée (alerte e-mail).
+    """
+    app = Flask(__name__, static_folder=None)
+    app.config["MAX_CONTENT_LENGTH"] = MAX_BODY_BYTES
+    check_limit = RateLimit(CHECKS_PER_VISITOR)
+    save_limit = RateLimit(SAVES_PER_VISITOR)
+    total_limit = RateLimit(SAVES_IN_TOTAL)
+
+    @app.get("/api/health")
+    def health():
+        """Render vérifie ici que le serveur et la base répondent."""
+        with closing(storage.open_database(database_path)) as connection:
+            connection.execute("SELECT 1 FROM requests LIMIT 1")
+        return {"status": "ok"}
+
+    @app.get("/api/music/form")
+    def form():
+        return form_content()
+
+    @app.post("/api/music/check")
+    def check():
         """Vérifie une étape, ou tout le questionnaire avec le récapitulatif."""
-        request, errors = validation.validate(body.get("answers"))
+        if online:
+            check_limit.hit(visitor_address())
+        body = read_json()
+        music_request, errors = validation.validate(body.get("answers"))
         step = body.get("step")
         if step is not None:
             if type(step) is not int or not 1 <= step <= len(validation.STEP_KEYS):
                 raise RequestError(400, "Unknown step.")
-            return 200, {"errors": validation.step_errors(errors, step)}
+            return {"errors": validation.step_errors(errors, step)}
         summary = None
-        if request:
+        if music_request:
             summary = [{"title": title, "lines": lines}
-                       for title, lines in brief.summary_sections(request)]
-        return 200, {"errors": errors, "summary": summary}
+                       for title, lines in brief.summary_sections(music_request)]
+        return {"errors": errors, "summary": summary}
 
-    def save(self, body):
+    @app.post("/api/music/requests")
+    def save():
         """Tout est revérifié ici : le navigateur n'est jamais cru sur parole."""
-        request, errors = validation.validate(body.get("answers"))
+        body = read_json()
+        music_request, errors = validation.validate(body.get("answers"))
         if errors:
-            return 422, {"errors": errors}
-        with closing(storage.open_database(self.server.database_path)) as connection:
-            storage.save_music_request(connection, request)
-        return 201, {"saved": True}
+            return {"errors": errors}, 422
+        if online:
+            save_limit.hit(visitor_address())
+            total_limit.hit("all")
+        with closing(storage.open_database(database_path)) as connection:
+            storage.save_music_request(connection, music_request)
+        if notify:
+            try:
+                notify()
+            except Exception:  # La demande est enregistrée : l'alerte est secondaire.
+                current_app.logger.error("Notification could not start.")
+        return {"saved": True}, 201
 
-    def read_json(self):
-        # Exiger du JSON empêche un autre site d'envoyer un formulaire ici.
-        if self.headers.get_content_type() != "application/json":
-            raise RequestError(415, "JSON expected.")
-        try:
-            length = int(self.headers.get("Content-Length", ""))
-        except ValueError:
-            raise RequestError(411, "Content-Length required.")
-        if not 0 <= length <= MAX_BODY_BYTES:
-            raise RequestError(413, "Your answers are too long.")
-        try:
-            body = json.loads(self.rfile.read(length))
-        except (ValueError, RecursionError):
-            raise RequestError(400, "Invalid JSON.")
-        if not isinstance(body, dict):
-            raise RequestError(400, "Invalid JSON.")
-        return body
+    @app.get("/", defaults={"path": ""})
+    @app.get("/<path:path>")
+    def site(path):
+        return site_page(site_folder, path)
 
-    def reply(self, status, content):
-        data = json.dumps(content).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(data)
+    app.register_error_handler(Exception, error_reply)
+    app.after_request(add_headers)
+    return app
+
+
+def read_json():
+    # Exiger du JSON empêche un autre site d'envoyer un formulaire ici.
+    if request.mimetype != "application/json":
+        raise RequestError(415, "JSON expected.")
+    try:
+        body = json.loads(request.get_data())
+    except (ValueError, RecursionError):
+        raise RequestError(400, "Invalid JSON.")
+    if not isinstance(body, dict):
+        raise RequestError(400, "Invalid JSON.")
+    return body
+
+
+def site_page(site_folder, path):
+    """Donne un fichier de dist, comme GitHub Pages : /music/ = music/index.html."""
+    folder = safe_join(str(site_folder), path) if site_folder else None
+    if folder is None or path.startswith("api/"):
+        return error_message(404)
+    if path and not path.endswith("/") and os.path.isdir(folder):
+        query = f"?{request.query_string.decode('ascii', 'ignore')}" if request.query_string else ""
+        return redirect(f"/{path.strip('/')}/{query}", 301)
+    if not path or path.endswith("/"):
+        path += "index.html"
+    # Les fichiers de assets/ changent de nom à chaque version : cache d'un an.
+    seconds = 31_536_000 if path.startswith("assets/") else 600
+    return send_from_directory(site_folder, path, max_age=seconds)
+
+
+def error_message(status, message=None):
+    message = message or ERROR_MESSAGES.get(status, "Invalid request.")
+    return jsonify(message=message), status
+
+
+def error_reply(error):
+    if isinstance(error, RequestError):
+        return error_message(error.status, str(error))
+    if isinstance(error, HTTPException) and error.code < 400:
+        return error  # Redirection automatique, ex. //music/ vers /music/
+    if isinstance(error, HTTPException) and error.code < 500:
+        return error_message(error.code)
+    # Détail dans le journal du serveur seulement, jamais au navigateur.
+    current_app.logger.error("Unexpected error", exc_info=error)
+    return error_message(500, "Something went wrong.")
+
+
+def add_headers(response):
+    response.headers.update(SECURITY_HEADERS)
+    if request.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+def create_online_app():
+    """Point d'entrée de Gunicorn sur Render.
+
+    MEILY_DATABASE est obligatoire : sans disque persistant, les demandes
+    seraient perdues à chaque déploiement. Mieux vaut refuser de démarrer.
+    """
+    database = os.environ.get("MEILY_DATABASE")
+    if not database:
+        raise RuntimeError("MEILY_DATABASE is missing: set the path of the SQLite file.")
+    if not (SITE_FOLDER / "index.html").is_file():
+        raise RuntimeError("The dist folder is missing: run npm run build first.")
+    storage.open_database(database).close()
+    return create_app(database, SITE_FOLDER, online=True,
+                      notify=notification.create_notifier())
 
 
 def create_server(database_path, port):
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    server.database_path = Path(database_path)
-    return server
+    """Serveur local, accessible depuis cet ordinateur uniquement."""
+    return make_server("127.0.0.1", port, create_app(Path(database_path)), threaded=True)
 
 
 def main():

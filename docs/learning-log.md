@@ -713,4 +713,67 @@ Not documented.
 Not applicable.
 
 **Related Git commit**
-Not committed yet.
+b65878e — Add local MUSIC project questionnaire with Python API
+
+## 2026-12-31 — [DEV] — Server prepared for Render hosting
+
+**Task**
+Prepare Meily Lab to run on Render with its questionnaire, without changing the current GitHub Pages site.
+
+**My role**
+- Approved Render as the future host for the whole site.
+- Defined an incremental approach: publish each validated feature, then collect feedback from real users.
+- Set the scope and limits: keep SQLite, the business rules, the design and the validated questionnaire; test Render in parallel; no payment features for now.
+- Delegated the code to Claude Code. Manual test of this version: not done yet.
+
+**AI-assisted work**
+- Claude Code recommended Render, moved the server from `http.server` to Flask and wrote the Render configuration, the daily rebuild workflow and the documentation.
+- Claude Code chose and added the request limits and security headers, and wrote 9 automated tests.
+- Claude Code found a critical vulnerability reported by `npm audit` in Vite and updated it to 8.3.7.
+- Claude Code simulated the Render server locally: 8 pages and a complete questionnaire in a browser, on desktop and at 320 px.
+
+**Tools / concepts**
+Flask, Gunicorn, Python virtual environment, Render Blueprint, persistent disk, environment variables, rate limiting, `npm audit`, regression tests.
+
+**Result**
+52 Python tests passed, including the 43 existing ones with unchanged test code. The GitHub Pages build is identical before and after. Nothing deployed on Render.
+
+**What I learned**
+Not documented.
+
+**Related QA exercise**
+Not applicable.
+
+**Related Git commit**
+See branch `render-test`.
+
+## 2026-12-31 — [DEV] — Email alert and private access to requests
+
+**Task**
+Be informed of each new request, and read all saved requests from my computer until the private area exists.
+
+**My role**
+- Defined the privacy rules: no personal data in the alert, database never public and never in Git.
+- Decided that a request must stay saved even if the alert fails.
+- Approved a dedicated Gmail address and a separate `render-test` branch.
+- Required a way to read every answer before opening the questionnaire to real users.
+- Delegated the code to Claude Code. Manual test: not done yet.
+
+**AI-assisted work**
+- Claude Code proposed the Gmail and SSH solutions, and wrote the code, the read-only SQL queries, the tests and the documentation.
+- Claude Code checked the Git history and the new files for keys, databases and personal data before the push.
+
+**Tools / concepts**
+SMTP, Gmail app password, background thread, SSH, SQLite read-only copy, file permissions, Git branch.
+
+**Result**
+63 Python tests passed. Real Gmail and Render tests still to do.
+
+**What I learned**
+Not documented.
+
+**Related QA exercise**
+Not applicable.
+
+**Related Git commit**
+See branch `render-test`.

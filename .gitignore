@@ -29,5 +29,6 @@ test-results/
 
 database/*.db*
 
-# Fichiers temporaires Python
+# Fichiers temporaires Python et bibliothèques installées localement
 __pycache__/
+.venv/

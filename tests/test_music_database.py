@@ -2,7 +2,7 @@
 plus la règle d'unicité de l'e-mail (décision du 31 décembre 2026).
 
 Campagne : docs/qa/music-database-test-campaign.md
-Lancer, depuis la racine du projet : python3 -m unittest discover -s tests -v
+Lancer, depuis la racine du projet : npm run test:python
 
 Chaque test crée sa propre base en mémoire à partir de schema.sql.
 Aucun fichier .db du projet n'est ouvert.

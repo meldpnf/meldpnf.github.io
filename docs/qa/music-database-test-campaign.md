@@ -359,7 +359,7 @@ This initial campaign is **not** an exhaustive validation of the business rules,
 Added on 2026-12-31, after the manual campaign. Code and test design by Claude Code, delegated by Mélina.
 
 ```bash
-python3 -m unittest discover -s tests -v
+npm run test:python
 ```
 
 | File | Content | Result |

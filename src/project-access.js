@@ -1,4 +1,4 @@
-// Les accès au questionnaire n'existent qu'en local (npm run dev).
-// Le site en ligne n'a pas encore de serveur pour enregistrer les demandes :
-// à activer au moment du déploiement de l'API.
-export const projectFormEnabled = import.meta.env.DEV
+// Les accès au questionnaire existent en local (npm run dev) et sur Render,
+// où VITE_PROJECT_FORM=on (voir render.yaml).
+// Sur GitHub Pages, ils restent masqués : aucun serveur n'y enregistre les demandes.
+export const projectFormEnabled = import.meta.env.DEV || import.meta.env.VITE_PROJECT_FORM === 'on'

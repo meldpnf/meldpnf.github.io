@@ -1,6 +1,6 @@
 """Tests du questionnaire web : validation côté serveur et API locale.
 
-Lancer, depuis la racine du projet : python3 -m unittest discover -s tests -v
+Lancer, depuis la racine du projet : npm run test:python
 
 Le serveur de test utilise un port libre et une base temporaire : ni la base
 principale ni la base de développement ne sont ouvertes.

@@ -1,6 +1,6 @@
 """Tests d'intégration : questionnaire MUSIC -> base SQLite.
 
-Lancer, depuis la racine du projet : python3 -m unittest discover -s tests -v
+Lancer, depuis la racine du projet : npm run test:python
 
 Bases en mémoire ou fichiers temporaires uniquement : la base principale
 (database/meily-lab.db) n'est jamais ouverte.

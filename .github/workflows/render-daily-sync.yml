@@ -1,0 +1,26 @@
+# Demande chaque jour à Render de reconstruire le site, avec les contenus Instagram, Spotify et YouTube à jour.
+# Indépendant de sync-and-deploy.yml (GitHub Pages).
+# Sans le secret RENDER_DEPLOY_HOOK_URL, ce workflow ne fait rien.
+name: Render daily sync
+
+on:
+  workflow_dispatch:
+  # Tous les jours à 5 h 30 (heure UTC)
+  schedule:
+    - cron: '30 5 * * *'
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask Render to rebuild the site
+        env:
+          HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK_URL" ]; then
+            echo "Render is not configured yet: nothing to do."
+            exit 0
+          fi
+          curl --fail --silent --show-error --output /dev/null --request POST "$HOOK_URL"

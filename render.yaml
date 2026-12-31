@@ -1,0 +1,48 @@
+# Hébergement de Meily Lab sur Render (voir docs/deployment-render.md).
+# Aucune clé n'est écrite ici : « sync: false » = valeur à saisir dans Render.
+services:
+  - type: web
+    name: meily-lab
+    runtime: python
+    region: frankfurt
+    # Formule payante : obligatoire pour le disque persistant
+    plan: 0.5c-512mb
+    # Branche des essais. À remplacer par main lors de la migration définitive
+    branch: render-test
+    autoDeployTrigger: commit
+    # Si une API échoue, la construction s'arrête : le site en ligne reste dans sa version précédente
+    buildCommand: pip install -r requirements.txt && npm ci --include=dev && npm run sync && npm run build
+    # Un seul processus : les limites d'envoi sont comptées en mémoire
+    startCommand: gunicorn --pythonpath scripts/python --workers 1 --threads 8 --bind 0.0.0.0:$PORT "web_server:create_online_app()"
+    healthCheckPath: /api/health
+    # Seul ce dossier survit aux déploiements : la base SQLite y est rangée
+    disk:
+      name: meily-lab-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: MEILY_DATABASE
+        value: /var/data/meily-lab.db
+      - key: VITE_PROJECT_FORM
+        value: "on"
+      - key: NODE_VERSION
+        value: "24"
+      # Alerte e-mail : adresse Gmail dédiée, son mot de passe d'application, et l'adresse à prévenir
+      - key: NOTIFY_GMAIL_ADDRESS
+        sync: false
+      - key: NOTIFY_GMAIL_APP_PASSWORD
+        sync: false
+      - key: NOTIFY_TO
+        sync: false
+      - key: INSTAGRAM_ACCESS_TOKEN
+        sync: false
+      - key: INSTAGRAM_USER_ID
+        sync: false
+      - key: SPOTIFY_CLIENT_ID
+        sync: false
+      - key: SPOTIFY_CLIENT_SECRET
+        sync: false
+      - key: SPOTIFY_ARTIST_ID
+        sync: false
+      - key: YOUTUBE_API_KEY
+        sync: false
